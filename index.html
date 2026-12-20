@@ -678,7 +678,7 @@ button.li:last-child{border-bottom:0}
   #print .vp2 .vdate span{font:700 1.7cqw var(--disp)}
   #print .vp2 .vdate b{font:700 2.15cqw var(--numf);direction:ltr}
   #print .vp2 .vdate small{flex-basis:100%;font-size:1.2cqw;color:#666}
-  #print .vp2 .vrows{position:absolute;right:4.5%;left:4.5%;top:34.5%;display:flex;flex-direction:column;gap:1.35cqw}
+  #print .vp2 .vrows{position:absolute;right:4.5%;left:4.5%;top:33.6%;display:flex;flex-direction:column;gap:1.05cqw}
   #print .vp2 .vr{display:flex;align-items:center;gap:1.4cqw;min-height:3.6cqw}
   #print .vp2 .vl{flex:none;position:relative;color:#fff;font:700 1.5cqw/1 var(--disp);padding:1.05cqw 1.6cqw;white-space:nowrap}
   #print .vp2 .vl b{position:relative;z-index:1;color:#fff;font:inherit}
@@ -693,11 +693,11 @@ button.li:last-child{border-bottom:0}
   #print .vp2 .vpm{gap:2.2cqw}
   #print .vp2 .vpm .vo u{text-decoration:none;display:inline-block;min-width:14cqw;border-bottom:.12cqw dotted #555;margin-inline-start:.6cqw;font:700 1.75cqw var(--numf);direction:ltr;text-align:center}
   #print .vp2 .vpm .vo:first-of-type{margin-inline-end:1cqw}
-  #print .vp2 .vsig{position:absolute;right:4.5%;left:23.4%;top:76%;display:grid;grid-template-columns:repeat(3,1fr);gap:0 2.4cqw;text-align:center}
+  #print .vp2 .vsig{position:absolute;right:4.5%;left:30%;top:71.5%;display:grid;grid-template-columns:repeat(4,1fr);gap:0 2cqw;text-align:center}
   #print .vp2 .vsig b{display:block;font:700 1.6cqw var(--disp);color:#1f3c8c}
   #print .vp2 .vsig b::before{content:'';display:inline-block;width:0;height:0;border:.5cqw solid #1f3a8a;box-sizing:content-box;transform:rotate(45deg);margin-inline-end:.8cqw;vertical-align:.1cqw}
   #print .vp2 .vsig small{display:block;font:400 1.35cqw var(--numf);color:#444;margin-top:.4cqw}
-  #print .vp2 .vsig i{display:block;width:100%;height:0;border:0;border-bottom:.12cqw dotted #555;transform:none;margin:4.2cqw 0 0}
+  #print .vp2 .vsig i{display:block;width:100%;height:0;border:0;border-bottom:.14cqw solid #555;transform:none;margin:6.8cqw 0 .7cqw}
   #print .vtpl .tbg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
   #print .vtpl .tq{position:absolute;color:#111;white-space:nowrap}
   #print .vtpl .tnum b{font:800 3.6cqw/1 var(--numf);color:#1f3a8a;direction:ltr;display:block;text-align:right}
@@ -3616,7 +3616,7 @@ function vPrintNew(e,copy){
   var pm=e.pm||'cash';
   function pill(t){return '<span class="vl"><svg class="vbg" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="30" rx="3" fill="#1f3a8a"/></svg><b>'+t+'</b></span>';}
   var row=function(l,v,en,cls){return '<div class="vr '+(cls||'')+'">'+pill(l)+'<span class="vv">'+v+'</span><span class="ven">'+en+'</span></div>';};
-  var sig=pay?[['المحاسب','Accountant'],['المدير','Manager'],['المستلم','Receiver']]:[['أمين الصندوق','Cashier'],['المحاسب','Accountant'],['المدير','Manager']];
+  var sig=[['المحاسب','Accountant'],['أمين الصندوق','Cashier'],['المستلم','Receiver'],['المدير','Manager']];
   return '<div class="vp2">'+VCORN+'<div class="vwm">'+logo+'</div><div class="vlogo">'+logo+'</div>'+
     '<div class="vhd"><b>'+esc(o.name)+'</b><small>'+esc(o.lic||o.company||'')+'</small></div>'+
     '<div class="vhex"><svg class="vbg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polygon points="12,0 88,0 100,20 88,40 12,40 0,20" fill="#1f3a8a"/></svg><b>'+TNAME[e.t]+'</b><small>'+(pay?'PAYMENT VOUCHER':'RECEIPT VOUCHER')+'</small></div>'+
@@ -3629,7 +3629,7 @@ function vPrintNew(e,copy){
       row('وذلك عن',being||'—','Being')+
       '<div class="vr vpm">'+pill(pay?'طريقة الصرف':'طريقة القبض')+'<span class="vo">'+ck(pm==='cash')+'نقداً</span><span class="vo">'+ck(pm==='chq')+'شيك رقم <u>'+(pm==='chq'?esc(e.pmr||''):'')+'</u></span><span class="vo">'+ck(pm==='bank')+'حوالة / مصرف <u>'+(pm==='bank'?esc(e.pmr||''):'')+'</u></span></div>'+
     '</div>'+
-    '<div class="vsig">'+sig.map(function(x){return '<div><b>'+x[0]+'</b><small>'+x[1]+'</small><i></i></div>';}).join('')+'</div>'+
+    '<div class="vsig">'+sig.map(function(x){return '<div><i></i><b>'+x[0]+'</b><small>'+x[1]+'</small></div>';}).join('')+'</div>'+
     '<div class="vft">'+esc([o.addr,o.email,o.phone].filter(Boolean).join(' · '))+'</div>'+
   '</div>';
 }
