@@ -616,8 +616,11 @@ var TSHORT={pay:'صرف',rcv:'قبض',trf:'تحويل'};
 var KIND_L={out:'صرف',in:'إيراد',both:'جاري'};
 var ROLES=['مقاول','خلفة','موظف','مستفيد','مورد / جهة','حساب جاري','شريك / ممول','أخرى'];
 var PERMS=[['add','إضافة'],['edit','تعديل'],['del','حذف'],['io','استيراد وتصدير']];
-var MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
-var MSHORT=['ك٢','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','ت١','ت٢','ك١'];
+var MORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
+var MONTHS=MORD.map(function(m){return 'الشهر '+m;});
+var MSHORT=MORD.slice();
+function monthOpts(v){var y=new Date().getFullYear(),ys=[y+1,y,y-1,y-2];if(v){var vy=+String(v).slice(0,4);if(ys.indexOf(vy)<0){ys.push(vy);}}var o=[];ys.sort(function(a,b){return b-a;}).forEach(function(yy){for(var m=12;m>=1;m--){o.push([yy+'-'+p2(m),MONTHS[m-1]+' '+yy]);}});return o;}
+function perName(p){p=String(p||'');var m=+p.slice(5,7);return m>=1&&m<=12?MONTHS[m-1]+' '+p.slice(0,4):p;}
 var PAL=['#0f5a5c','#d4a94e','#bd4512','#2f6fd1','#7a4bc2','#0b7a52','#c23b62','#5d7a1f','#9a6a14','#3d8fa8','#8a5a44','#4a5568'];
 var DEF_LEDGERS=[
   {id:'site',name:'صرفيات الموقع',short:'الموقع',kind:'out',pre:1,role:'مقاول',icon:'hard',items:['حدادة وحديد','نجارة وقوالب','كونكريت وصب','بناء وطابوق','لبخ وجص','كاشي ومرمر','أصباغ','كهرباء','صحيات ومجاري','مواد بناء','مواد ترابية وحفر','أعمال ترابية','سبيس','آليات مؤجرة','إشراف واستشارات','فحوصات مختبرية','أجور عمال','أعمال متفرقة']},
@@ -1299,7 +1302,7 @@ VIEWS.dash=function(){
   h.push('</div></div></div>');
   /* رسم + توزيع */
   var exp=[];S.data.ledgers.forEach(function(L){var v=(X.led[L.id]||{}).pay||0;if(v){exp.push({l:L.short,v:v});}});
-  h.push('<div class="grid g21 mt"><div class="card"><div class="hd"><h3>'+(PER.y?'الحركة الشهرية':'الحركة السنوية')+'</h3><span class="sub">مع رصيد النقد التراكمي</span></div><div class="bd">'+barsChart(ks,perLab,M,openBefore(),{short:perShort})+'</div></div>');
+  h.push('<div class="grid g21 mt"><div class="card"><div class="hd"><h3>'+(PER.y?'الحركة الشهرية':'الحركة السنوية')+'</h3><span class="sub">مع رصيد النقد التراكمي</span></div><div class="bd">'+barsChart(ks,perLab,M,openBefore(),{short:function(k){return PER.y?String(+k):k;}})+'</div></div>');
   h.push('<div class="card"><div class="hd"><h3>توزيع المدفوعات</h3><span class="sub">حسب الدفتر</span></div><div class="bd">'+donut(exp,{center:'مدفوعات'})+'</div></div></div>');
   /* قوائم */
   function topList(led,t,lim){
@@ -1337,7 +1340,7 @@ function vrow(e){
   var a=acc(e.acc),L=a&&ledById(a.led);
   var accH=e.t==='trf'?'<span class="nm">'+esc(accName(acc(e.box)))+' ← '+esc(accName(acc(e.box2)))+'</span>':'<span class="nm">'+esc(accName(a))+'</span><small><span class="no">'+esc(a?a.no:'')+'</span> '+esc(L?L.short:'')+'</small>';
   return {_go:'e:'+e.id,_t:e.t,_cls:HL===e.id?'hl':'',no:'<span class="no">'+esc(e.no||'—')+'</span>',date:e.date,tp:'<span class="chip '+(e.t==='pay'?'out':(e.t==='rcv'?'in':'acc'))+'">'+TSHORT[e.t]+'</span>',tpx:TNAME[e.t],
-    acc:accH,accx:e.t==='trf'?accName(acc(e.box))+' ← '+accName(acc(e.box2)):accName(a),det:(e.item?'<b style="font-weight:600">'+esc(e.item)+'</b> — ':'')+esc(e.det||'')+(e.cash?'<small>واصل نقداً (قرض): '+fmt(e.cash)+'</small>':'')+(e.period?'<small>عن شهر '+esc(e.period)+'</small>':''),detx:(e.item?e.item+' — ':'')+(e.det||''),unit:e.unit||'',amt:e.amt,by:e.cb||'',cash:e.cash||''};
+    acc:accH,accx:e.t==='trf'?accName(acc(e.box))+' ← '+accName(acc(e.box2)):accName(a),det:(e.item?'<b style="font-weight:600">'+esc(e.item)+'</b> — ':'')+esc(e.det||'')+(e.cash?'<small>واصل نقداً (قرض): '+fmt(e.cash)+'</small>':'')+(e.period?'<small>عن '+esc(perName(e.period))+'</small>':''),detx:(e.item?e.item+' — ':'')+(e.det||''),unit:e.unit||'',amt:e.amt,by:e.cb||'',cash:e.cash||''};
 }
 function vchFilter(){
   var t=norm(VF.q),qa=monInt(VF.q),from=VF.from,to=VF.to;
@@ -1420,7 +1423,7 @@ function stmtRows(es,a,opening){
     var d=e.t==='pay'?e.amt:0,c=e.t==='rcv'?e.amt:0;
     run+=dirOut?(d-c):(c-d);
     rows.push({_go:'e:'+e.id,_cls:HL===e.id?'hl':'',date:e.date,no:'<span class="no">'+esc(e.no||'—')+'</span> <span class="chip '+(e.t==='pay'?'out':'in')+'">'+TSHORT[e.t]+'</span>',nox:e.no+' '+TSHORT[e.t],
-      det:(e.item?'<b style="font-weight:600">'+esc(e.item)+'</b> — ':'')+esc(e.det||'')+(e.cash?'<small>واصل نقداً (قرض): '+fmt(e.cash)+'</small>':'')+(e.period?'<small>عن شهر '+esc(e.period)+'</small>':''),detx:(e.item?e.item+' — ':'')+(e.det||''),unit:e.unit||'',pay:d||'',rcv:c||'',bal:run,by:e.cb||''});
+      det:(e.item?'<b style="font-weight:600">'+esc(e.item)+'</b> — ':'')+esc(e.det||'')+(e.cash?'<small>واصل نقداً (قرض): '+fmt(e.cash)+'</small>':'')+(e.period?'<small>عن '+esc(perName(e.period))+'</small>':''),detx:(e.item?e.item+' — ':'')+(e.det||''),unit:e.unit||'',pay:d||'',rcv:c||'',bal:run,by:e.cb||''});
   });
   return rows;
 }
@@ -1956,7 +1959,7 @@ function vchSheet(e,pre){
   h.push('<div id="v_unitw" class="fld"><label for="v_unit">الوحدة / الدار</label><input id="v_unit" list="v_units" value="'+esc(e.unit||'')+'" placeholder="مثال: ZA3-70 أو دار 75" autocomplete="off"><datalist id="v_units">'+S.data.units.map(function(u){return '<option value="'+esc(u.code)+'">';}).join('')+'</datalist></div>');
   h.push('<div id="v_cashw">'+fld('v_cash','واصل نقداً (مبلغ القرض المصرفي)',e.cash?fmt(e.cash):'',{cls:'money',im:'numeric',hint:'للعلم فقط — لا يدخل الصندوق'})+'</div>');
   var dp=new Date();dp.setDate(1);dp.setMonth(dp.getMonth()-1);
-  h.push('<div id="v_perw">'+fld('v_per','عن شهر (للرواتب)',e.period||(dp.getFullYear()+'-'+p2(dp.getMonth()+1)),{type:'month'})+'</div>');
+  h.push('<div id="v_perw">'+fld('v_per','عن شهر (للرواتب)',e.period||(dp.getFullYear()+'-'+p2(dp.getMonth()+1)),{sel:monthOpts(e.period)})+'</div>');
   h.push('<div id="v_conw" class="fld"><label for="v_con">العقد</label><select id="v_con"></select></div>');
   h.push(fld('v_det','البيان / التفاصيل',e.det||'',{ta:1,w:true,ph:'وذلك عن…'}));
   h.push('</div><div class="fe" id="fe" style="margin-top:10px"></div>');
@@ -2054,7 +2057,7 @@ function vchView(e){
   else{rows.push(['الحساب',accName(a)+' ('+(a?a.no:'')+')'],['الدفتر',L?L.name:''],['البند',e.item||'—'],['الصندوق',accName(acc(e.box))]);}
   if(e.unit){rows.push(['الوحدة / الدار',e.unit]);}
   if(e.cash){rows.push(['واصل نقداً (قرض)',fmt(e.cash)+' د.ع']);}
-  if(e.period){rows.push(['عن شهر',e.period]);}
+  if(e.period){rows.push(['عن شهر',perName(e.period)]);}
   if(e.contract){var c=S.data.contracts.filter(function(x){return x.id===e.contract;})[0];rows.push(['العقد',c?c.title:'—']);}
   if(e.src){rows.push(['النوع في ملف التدقيق',e.src]);}
   rows.push(['أُضيف بواسطة',(e.cb||'—')+(e.cu?' · '+fmtTs(e.cu):'')]);
@@ -2240,7 +2243,7 @@ function payrollSheet(){
   var emps=S.data.accs.filter(function(a){return a.led==='sal';});
   function lastPay(a){var l=null;S.data.ents.forEach(function(e){if(e.acc===a.id&&e.t==='pay'&&(!l||e.date>l.date)){l=e;}});return l;}
   var recent=emps.map(function(a){var l=lastPay(a);return {a:a,l:l,amt:a.salary||(l?l.amt:0)};}).filter(function(x){return x.a.salary||(x.l&&x.l.date>=String(+today().slice(0,4)-1)+today().slice(4));}).sort(function(x,y){return accName(x.a).localeCompare(accName(y.a),'ar');});
-  var body='<div class="fg">'+fld('pr_per','عن شهر',per,{type:'month'})+fld('pr_date','تاريخ الصرف',today(),{type:'date'})+fld('pr_box','الصندوق','box-main',{sel:boxes().map(function(b){return [b.id,b.name];})})+fld('pr_no','أول رقم سند',nextVno('pay','sal'),{dir:'ltr',hint:'تُرقَّم السندات تلقائياً بالتسلسل'})+'</div>';
+  var body='<div class="fg">'+fld('pr_per','عن شهر',per,{sel:monthOpts(per)})+fld('pr_date','تاريخ الصرف',today(),{type:'date'})+fld('pr_box','الصندوق','box-main',{sel:boxes().map(function(b){return [b.id,b.name];})})+fld('pr_no','أول رقم سند',nextVno('pay','sal'),{dir:'ltr',hint:'تُرقَّم السندات تلقائياً بالتسلسل'})+'</div>';
   body+='<div class="card mt"><div class="tw" style="max-height:46vh"><table class="t"><thead><tr><th class="c"><input type="checkbox" id="pr_all" checked aria-label="تحديد الكل"></th><th>الموظف</th><th>آخر راتب</th><th class="m">المبلغ</th></tr></thead><tbody>'+recent.map(function(x,i){return '<tr><td class="c"><input type="checkbox" data-i="'+i+'" checked></td><td><span class="nm">'+esc(accName(x.a))+'</span>'+(x.a.job?'<small>'+esc(x.a.job)+'</small>':'')+'</td><td class="d">'+(x.l?fd(x.l.date)+' · '+fmt(x.l.amt):'—')+'</td><td class="m"><input class="money" data-amt="'+i+'" value="'+(x.amt?fmt(x.amt):'')+'" inputmode="numeric" style="width:130px;height:34px;border:1px solid var(--line2);border-radius:8px;background:var(--surf2);padding:0 8px;text-align:left;direction:ltr"></td></tr>';}).join('')+'</tbody></table></div></div><div class="tot" id="pr_tot"></div><div class="fe" id="fe"></div>';
   openSheet('صرف رواتب شهر','يُنشأ سند صرف لكل موظف محدد. الموظفون الظاهرون: من له راتب محدد أو استلم خلال آخر سنة.',body,'<button class="btn p" id="prs" type="button">إنشاء السندات</button><button class="btn" id="prc" type="button">إلغاء</button>','wide');
   $('prc').onclick=closeSheet;
@@ -2252,9 +2255,9 @@ function payrollSheet(){
     var pp=$('pr_per').value,dt=$('pr_date').value,bx=$('pr_box').value,no=+dig($('pr_no').value)||0,t0=nowS(),made=0,s=0;
     if(!pp||!dt){$('fe').textContent='اختر الشهر والتاريخ';return;}
     $('mdl').querySelectorAll('input[data-i]').forEach(function(c){if(!c.checked){return;}var i=+c.getAttribute('data-i'),v=monInt($('mdl').querySelector('input[data-amt="'+i+'"]').value);if(!v){return;}
-      S.data.ents.push({id:newId('e'),t:'pay',no:no?String(no++):'',date:dt,acc:recent[i].a.id,box:bx,amt:v,item:'رواتب',period:pp,det:'راتب شهر '+MONTHS[+pp.slice(5,7)-1]+' '+pp.slice(0,4),u:t0,cu:t0,cb:CUR.name});made++;s+=v;});
+      S.data.ents.push({id:newId('e'),t:'pay',no:no?String(no++):'',date:dt,acc:recent[i].a.id,box:bx,amt:v,item:'رواتب',period:pp,det:'راتب '+MONTHS[+pp.slice(5,7)-1]+' '+pp.slice(0,4),u:t0,cu:t0,cb:CUR.name});made++;s+=v;});
     if(!made){$('fe').textContent='لم يُحدد أي موظف بمبلغ';return;}
-    closeSheet();logAct({a:'payroll',txt:'صرف رواتب شهر '+pp+' — '+made+' موظف بمجموع '+fmt(s)});bump();toast('تم إنشاء '+made+' سند رواتب ✔');
+    closeSheet();logAct({a:'payroll',txt:'صرف رواتب '+perName(pp)+' — '+made+' موظف بمجموع '+fmt(s)});bump();toast('تم إنشاء '+made+' سند رواتب ✔');
   };
 }
 
@@ -2314,7 +2317,7 @@ function printVoucher(e){
     lines.push(['مبلغاً قدره',tafqitIQD(e.amt)]);
     lines.push(['وذلك عن',[e.item,e.det].filter(Boolean).join(' — ')||'—']);
     if(e.unit){lines.push(['الوحدة / الدار',e.unit]);}
-    if(e.period){lines.push(['عن شهر',e.period]);}
+    if(e.period){lines.push(['عن شهر',perName(e.period)]);}
     if(e.cash){lines.push(['واصل نقداً (قرض)',fmt(e.cash)+' دينار']);}
     if(e.t!=='trf'){lines.push(['الصندوق',accName(acc(e.box))]);}
     return '<div class="vch"><div class="vt2"><div><b style="font:700 16px var(--disp)">'+esc(o.name)+'</b><div style="font-size:11px">'+esc(o.company)+'</div></div><div class="ttl">'+TNAME[e.t]+'</div><div style="text-align:left"><div>رقم: <b>'+esc(e.no||'—')+'</b></div><div>التاريخ: <b>'+esc(fd(e.date))+'</b></div><div style="font-size:10.5px;color:#555">'+copy+'</div></div></div><div style="margin:12px 0"><span class="amt">'+fmt(e.amt)+' د.ع</span></div>'+lines.map(function(l){return '<div class="ln"><span>'+esc(l[0])+':</span><b>'+esc(l[1])+'</b></div>';}).join('')+'<div class="sig"><div>المحاسب</div><div>'+(e.t==='pay'?'المستلم':'المسلِّم')+'</div><div>المدير</div></div><div style="font-size:10px;color:#555;margin-top:8px">'+esc(o.addr)+' · '+esc(o.phone)+' — أُدخل بواسطة '+esc(e.cb||'')+'</div></div>';
