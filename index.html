@@ -655,6 +655,8 @@ button.li:last-child{border-bottom:0}
   #print{padding:0!important}
   /* نموذج سند الصرف/القبض */
   #print .vp2w{display:flex;flex-direction:column;align-items:center}
+  #print .vp2,#print .vp2 *{-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact}
+  #print .vp2 .vbg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
   #print .vp2{position:relative;width:100%;max-width:197mm;aspect-ratio:1280/901;container-type:inline-size;overflow:hidden;background:#fff;color:#1b1f2a;break-inside:avoid;page-break-inside:avoid;font-family:var(--font)}
   #print.a4 .vp2{max-width:182mm}
   #print .vp2 .vcorn{position:absolute;inset:0;width:100%;height:100%}
@@ -664,7 +666,8 @@ button.li:last-child{border-bottom:0}
   #print .vp2 .vhd{position:absolute;right:31.6%;top:3.6%;text-align:right}
   #print .vp2 .vhd b{display:block;font:800 3.1cqw/1.25 var(--disp);color:#1f3c8c}
   #print .vp2 .vhd small{display:block;font-size:1.4cqw;color:#333;margin-top:.3cqw}
-  #print .vp2 .vhex{position:absolute;left:35.5%;top:16.9%;width:27.2%;height:15.8%;background:#1f3a8a;color:#fff;clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #print .vp2 .vhex{position:absolute;left:35.5%;top:16.9%;width:27.2%;height:15.8%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #print .vp2 .vhex b,#print .vp2 .vhex small{position:relative;z-index:1;color:#fff}
   #print .vp2 .vhex b{font:800 3.6cqw/1.15 var(--disp)}
   #print .vp2 .vhex small{font:500 1.35cqw/1.3 var(--numf);letter-spacing:.25cqw;direction:ltr}
   #print .vp2 .vnum{position:absolute;right:18.5%;top:20%;width:15.5%;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .8cqw;border-bottom:.12cqw dotted #555;padding-bottom:.3cqw}
@@ -677,20 +680,21 @@ button.li:last-child{border-bottom:0}
   #print .vp2 .vdate small{flex-basis:100%;font-size:1.05cqw;color:#666}
   #print .vp2 .vrows{position:absolute;right:4.5%;left:4.5%;top:34.5%;display:flex;flex-direction:column;gap:1.35cqw}
   #print .vp2 .vr{display:flex;align-items:center;gap:1.4cqw;min-height:3.6cqw}
-  #print .vp2 .vl{flex:none;background:#1f3a8a;color:#fff;font:700 1.5cqw/1 var(--disp);padding:1.05cqw 1.6cqw;border-radius:.4cqw;white-space:nowrap}
+  #print .vp2 .vl{flex:none;position:relative;color:#fff;font:700 1.5cqw/1 var(--disp);padding:1.05cqw 1.6cqw;white-space:nowrap}
+  #print .vp2 .vl b{position:relative;z-index:1;color:#fff;font:inherit}
   #print .vp2 .vv{flex:1;align-self:flex-end;border-bottom:.12cqw dotted #555;padding:0 .6cqw .35cqw;font:700 1.55cqw/1.35 var(--font);color:#111;min-height:2.6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #print .vp2 .vv em{font-style:normal;font-weight:500;color:#555;font-family:var(--numf);font-size:1.3cqw}
   #print .vp2 .ven{flex:none;width:9.5cqw;text-align:left;font:400 1.4cqw var(--numf);color:#444;direction:ltr}
   #print .vp2 .vbox{flex:none;width:23cqw;border:.2cqw solid #1f3a8a;border-radius:.5cqw;padding:.55cqw 1.2cqw;font:800 2.3cqw/1.2 var(--numf);direction:ltr;text-align:center;color:#111}
   #print .vp2 .vcur{flex:1;display:flex;align-items:center;gap:.8cqw;font:700 1.5cqw var(--disp)}
   #print .vp2 i{display:inline-block;width:1.45cqw;height:1.45cqw;border:.17cqw solid #1f3a8a;transform:rotate(45deg);margin:0 .5cqw 0 .3cqw;flex:none}
-  #print .vp2 i.on{background:#1f3a8a}
+  #print .vp2 i.on{border-width:.73cqw}
   #print .vp2 .vpm .vo{display:flex;align-items:center;font:700 1.5cqw var(--disp);white-space:nowrap}
   #print .vp2 .vpm .vo u{text-decoration:none;display:inline-block;min-width:14cqw;border-bottom:.12cqw dotted #555;margin-inline-start:.6cqw;font:600 1.4cqw var(--numf);direction:ltr;text-align:center}
   #print .vp2 .vpm .vo:first-of-type{margin-inline-end:1cqw}
   #print .vp2 .vsig{position:absolute;right:4.5%;left:23.4%;top:76%;display:grid;grid-template-columns:repeat(3,1fr);gap:0 2.4cqw;text-align:center}
   #print .vp2 .vsig b{display:block;font:700 1.6cqw var(--disp);color:#1f3c8c}
-  #print .vp2 .vsig b::before{content:'';display:inline-block;width:1cqw;height:1cqw;background:#1f3a8a;transform:rotate(45deg);margin-inline-end:.8cqw;vertical-align:.1cqw}
+  #print .vp2 .vsig b::before{content:'';display:inline-block;width:0;height:0;border:.5cqw solid #1f3a8a;box-sizing:content-box;transform:rotate(45deg);margin-inline-end:.8cqw;vertical-align:.1cqw}
   #print .vp2 .vsig small{display:block;font:400 1.35cqw var(--numf);color:#444;margin-top:.4cqw}
   #print .vp2 .vsig i{display:block;width:100%;height:0;border:0;border-bottom:.12cqw dotted #555;transform:none;margin:4.2cqw 0 0}
   #print .vp2 .vft{position:absolute;right:4.5%;left:31%;top:91.3%;text-align:right;font-size:1.3cqw;color:#333;white-space:nowrap;overflow:hidden}
@@ -3582,19 +3586,20 @@ function vPrintNew(e,copy){
   var logo=o.logo?'<img src="'+esc(o.logo)+'" alt="">':VLOGO;
   function ck(on){return '<i class="'+(on?'on':'')+'"></i>';}
   var pm=e.pm||'cash';
-  var row=function(l,v,en,cls){return '<div class="vr '+(cls||'')+'"><span class="vl">'+l+'</span><span class="vv">'+v+'</span><span class="ven">'+en+'</span></div>';};
+  function pill(t){return '<span class="vl"><svg class="vbg" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="30" rx="3" fill="#1f3a8a"/></svg><b>'+t+'</b></span>';}
+  var row=function(l,v,en,cls){return '<div class="vr '+(cls||'')+'">'+pill(l)+'<span class="vv">'+v+'</span><span class="ven">'+en+'</span></div>';};
   var sig=pay?[['المحاسب','Accountant'],['المدير','Manager'],['المستلم','Receiver']]:[['أمين الصندوق','Cashier'],['المحاسب','Accountant'],['المدير','Manager']];
   return '<div class="vp2">'+VCORN+'<div class="vwm">'+logo+'</div><div class="vlogo">'+logo+'</div>'+
     '<div class="vhd"><b>'+esc(o.name)+'</b><small>'+esc(o.lic||o.company||'')+'</small></div>'+
-    '<div class="vhex"><b>'+TNAME[e.t]+'</b><small>'+(pay?'PAYMENT VOUCHER':'RECEIPT VOUCHER')+'</small></div>'+
+    '<div class="vhex"><svg class="vbg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polygon points="12,0 88,0 100,20 88,40 12,40 0,20" fill="#1f3a8a"/></svg><b>'+TNAME[e.t]+'</b><small>'+(pay?'PAYMENT VOUCHER':'RECEIPT VOUCHER')+'</small></div>'+
     '<div class="vnum"><span>رقم:</span><b>'+(e.seq||'')+'</b>'+(e.no?'<small>رقم الوصل '+esc(e.no)+'</small>':'')+'</div>'+
     '<div class="vdate"><span>التاريخ:</span><b>'+esc(fd(e.date))+'</b><small>'+copy+'</small></div>'+
     '<div class="vrows">'+
-      '<div class="vr vamt"><span class="vl">المبلغ</span><span class="vbox">'+fmt(e.amt)+'</span><span class="vcur">'+ck(1)+'دينار '+ck(0)+'دولار</span><span class="ven">Amount</span></div>'+
-      row(pay?'اصرفوا للسيد / السادة':'استلمنا من السيد / السادة',esc(accName(a))+(a?' <em>('+esc(a.no)+')</em>':''),pay?'Pay To':'Received From')+
+      '<div class="vr vamt">'+pill('المبلغ')+'<span class="vbox">'+fmt(e.amt)+'</span><span class="vcur">'+ck(1)+'دينار '+ck(0)+'دولار</span><span class="ven">Amount</span></div>'+
+      row(pay?'صرفنا للسيد / السادة':'استلمنا من السيد / السادة',esc(accName(a))+(a?' <em>('+esc(a.no)+')</em>':''),pay?'Pay To':'Received From')+
       row('المبلغ كتابةً',esc(tafqitIQD(e.amt)),'In Words')+
       row('وذلك عن',being||'—','Being')+
-      '<div class="vr vpm"><span class="vl">'+(pay?'طريقة الصرف':'طريقة القبض')+'</span><span class="vo">'+ck(pm==='cash')+'نقداً</span><span class="vo">'+ck(pm==='chq')+'شيك رقم <u>'+(pm==='chq'?esc(e.pmr||''):'')+'</u></span><span class="vo">'+ck(pm==='bank')+'حوالة / مصرف <u>'+(pm==='bank'?esc(e.pmr||''):'')+'</u></span></div>'+
+      '<div class="vr vpm">'+pill(pay?'طريقة الصرف':'طريقة القبض')+'<span class="vo">'+ck(pm==='cash')+'نقداً</span><span class="vo">'+ck(pm==='chq')+'شيك رقم <u>'+(pm==='chq'?esc(e.pmr||''):'')+'</u></span><span class="vo">'+ck(pm==='bank')+'حوالة / مصرف <u>'+(pm==='bank'?esc(e.pmr||''):'')+'</u></span></div>'+
     '</div>'+
     '<div class="vsig">'+sig.map(function(x){return '<div><b>'+x[0]+'</b><small>'+x[1]+'</small><i></i></div>';}).join('')+'</div>'+
     '<div class="vft">'+esc([o.addr,o.email,o.phone].filter(Boolean).join(' · '))+'</div>'+
