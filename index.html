@@ -444,7 +444,9 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 .uchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.uchips:empty{display:none}
 .uchips button{height:32px;padding:0 10px;border:1px solid var(--line2);border-radius:var(--r3);background:var(--surf2);font:600 13px var(--numf);direction:ltr;cursor:pointer;color:var(--ink)}
 .uchips button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
-.fld input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:start}
+.fld input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:40px;padding-top:0;padding-bottom:0;text-align:center}
+.fld input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0;line-height:40px;min-height:40px}
+.fld input[type=date]::-webkit-datetime-edit{padding:0;line-height:40px}
 .picked{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--acc);background:var(--acc-soft);border-radius:var(--r2);padding:8px 12px;font-weight:600}
 .picked small{color:var(--mut);font-weight:500}
 .picked .btn{margin-right:auto}
@@ -616,7 +618,14 @@ button.li:last-child{border-bottom:0}
 /* ===== الطباعة ===== */
 #print{display:none}
 @media print{
+  html,html[data-theme],body{background:#fff!important;color-scheme:light!important;min-height:0!important;height:auto!important}
   body>*:not(#print){display:none!important}
+  #print .vpage{height:268mm;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;page-break-inside:avoid;page-break-after:always}
+  #print .vpage:last-child{page-break-after:auto}
+  #print .vpage .vch{height:129mm;margin:0!important;padding:10px 16px;display:flex;flex-direction:column;overflow:hidden}
+  #print .vpage .vch .sig{margin-top:auto}
+  #print .vpage .vch .ln{padding:5px 0}
+  #print .cut{border-top:1px dashed #888;height:0}
   #print{display:block;color:#000;font:12.5px/1.6 var(--font);padding:6mm}
   #print .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0e2230;padding-bottom:8px;margin-bottom:10px}
   #print .ph b{font:700 17px var(--disp);display:block}
@@ -637,6 +646,7 @@ button.li:last-child{border-bottom:0}
   #print .vch .ln{display:flex;gap:8px;border-bottom:1px dotted #777;padding:7px 0}
   #print .vch .ln span{color:#333;min-width:120px}
   @page{size:A4;margin:10mm}
+  #print{padding:0!important}
 }
 </style>
 </head>
@@ -3427,7 +3437,7 @@ function printVoucher(e){
     if(e.t!=='trf'){lines.push(['الصندوق',accName(acc(e.box))]);}
     return '<div class="vch"><div class="vt2"><div><b style="font:700 16px var(--disp)">'+esc(o.name)+'</b><div style="font-size:11px">'+esc(o.company)+'</div></div><div class="ttl">'+TNAME[e.t]+'</div><div style="text-align:left"><div>رقم: <b>'+esc(e.no||'—')+'</b></div><div>التاريخ: <b>'+esc(fd(e.date))+'</b></div><div style="font-size:10.5px;color:#555">'+copy+'</div></div></div><div style="margin:12px 0"><span class="amt">'+fmt(e.amt)+' د.ع</span></div>'+lines.map(function(l){return '<div class="ln"><span>'+esc(l[0])+':</span><b>'+esc(l[1])+'</b></div>';}).join('')+'<div class="sig"><div>المحاسب</div><div>'+(e.t==='pay'?'المستلم':'المسلِّم')+'</div><div>المدير</div></div><div style="font-size:10px;color:#555;margin-top:8px">'+esc(o.addr)+' · '+esc(o.phone)+' — أُدخل بواسطة '+esc(e.cb||'')+'</div></div>';
   }
-  doPrint(one('الأصل')+one('نسخة'));
+  doPrint('<div class="vpage">'+one('الأصل')+'<div class="cut" aria-hidden="true"></div>'+one('نسخة')+'</div>');
 }
 
 /* ================= Excel ================= */
