@@ -2601,7 +2601,18 @@ VIEWS.vch=function(){
   $('vto').onchange=function(){upd('to',this.value);};
   var c=$('vclr');if(c){c.onclick=function(){VF={t:'',led:'',box:'',item:'',from:'',to:'',q:''};VIEWS.vch();};}
   var x=$('vxls');if(x){x.onclick=function(){exportVouchers(sortEnts(r.slice()),'سندات-الجوهرة');};}
-  $('vprn').onclick=function(){printSection('سجل السندات — '+(VF.from||VF.to?(fd(VF.from)+' إلى '+fd(VF.to)):perLabel()),VCOLS(),r.slice(0,3000).map(vrow),{amt:tr-tp,det:'الصافي'});};
+  $('vprn').onclick=function(){
+    /* العنوان يعكس الفلاتر المختارة */
+    var L=VF.led&&ledById(VF.led),bx=VF.box&&acc(VF.box),tt={pay:'سندات الصرف',rcv:'سندات القبض',trf:'سندات التحويل'}[VF.t]||'';
+    var parts=[];
+    if(L){parts.push(tt?tt+' — '+L.name:L.name);}else{parts.push(tt||'سجل السندات');}
+    if(VF.item){parts.push('بند: '+VF.item);}
+    if(bx){parts.push(accName(bx));}
+    if(VF.q){parts.push('بحث: «'+VF.q+'»');}
+    var sub=VF.from||VF.to?('من '+(VF.from?fd(VF.from):'البداية')+' إلى '+(VF.to?fd(VF.to):'اليوم')):perLabel();
+    var foot=VF.t==='pay'?{amt:tp,det:'المجموع'}:VF.t==='rcv'?{amt:tr,det:'المجموع'}:(L&&L.kind==='out'&&!tr)?{amt:tp,det:'المجموع'}:(L&&L.kind==='in'&&!tp)?{amt:tr,det:'المجموع'}:{amt:tr-tp,det:'الصافي (القبض − الصرف)'};
+    printSection(parts.join(' — '),VCOLS(),r.slice(0,3000).map(vrow),foot,{sub:sub+' · '+r.length.toLocaleString('en-US')+' سند'});
+  };
 };
 
 /* ===== دليل الحسابات ===== */
