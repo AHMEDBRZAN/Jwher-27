@@ -620,12 +620,13 @@ button.li:last-child{border-bottom:0}
 @media print{
   html,html[data-theme],body{background:#fff!important;color-scheme:light!important;min-height:0!important;height:auto!important}
   body>*:not(#print){display:none!important}
-  #print .vpage{height:268mm;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;page-break-inside:avoid;page-break-after:always}
+  #print .vpage{display:block;page-break-after:always}
   #print .vpage:last-child{page-break-after:auto}
-  #print .vpage .vch{height:129mm;margin:0!important;padding:10px 16px;display:flex;flex-direction:column;overflow:hidden}
-  #print .vpage .vch .sig{margin-top:auto}
-  #print .vpage .vch .ln{padding:5px 0}
-  #print .cut{border-top:1px dashed #888;height:0}
+  #print .vpage .vch{display:block;margin:0!important;padding:10px 16px 8px;break-inside:avoid;page-break-inside:avoid}
+  #print .vpage .vch .ln{padding:4px 0}
+  #print .vpage .vch .sig{margin-top:26px}
+  #print .vpage .vch .amt{font-size:18px;padding:2px 12px}
+  #print .cut{border-top:1px dashed #888;height:0;margin:7mm 0}
   #print{display:block;color:#000;font:12.5px/1.6 var(--font);padding:6mm}
   #print .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0e2230;padding-bottom:8px;margin-bottom:10px}
   #print .ph b{font:700 17px var(--disp);display:block}
@@ -1809,7 +1810,21 @@ function migrateV1(o){
   return d;
 }
 function loadLocal(){try{var j=JSON.parse(lsGet(LK)||'null');if(j&&j.ledgers){return normData(j);}}catch(e){}return null;}
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S.data));}catch(e){toast('تعذر الحفظ المحلي — مساحة المتصفح ممتلئة');}}
+/* الحفظ المحلي في IndexedDB (مساحة كبيرة) بدل localStorage (حوالي 5 ميغا، يتقاسمها كل ما على ahmedbrzan.github.io) */
+var IDBP=null,SAVE_WARNED=false;
+function idb(){if(IDBP){return IDBP;}IDBP=new Promise(function(res,rej){try{if(!window.indexedDB){rej(new Error('no idb'));return;}var r=indexedDB.open('jawhara-finance',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};r.onblocked=function(){rej(new Error('blocked'));};}catch(e){rej(e);}});IDBP.catch(function(){IDBP=null;});return IDBP;}
+function idbTx(mode,fn){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('kv',mode),st=tx.objectStore('kv'),out=fn(st);tx.oncomplete=function(){res(out&&out.result);};tx.onerror=function(){rej(tx.error);};tx.onabort=function(){rej(tx.error);};});});}
+function idbPut(k,v){return idbTx('readwrite',function(st){st.put(v,k);});}
+function idbGet(k){return idbTx('readonly',function(st){return st.get(k);});}
+function idbDel(k){return idbTx('readwrite',function(st){st.delete(k);});}
+function cleanLegacy(){['jwa-data','jwa-dirty','jwa-act','jwa-sync-log','jwa-last-sync','jwa-last-by','jwa-site','jwa-year','jwa-auth','jwa-theme','jwa-skin','jwa-sync-lock'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}
+function loadLocalIDB(){return idbGet(LK).then(function(t){if(!t){return null;}var j=typeof t==='string'?JSON.parse(t):t;return j&&j.ledgers?normData(j):null;}).catch(function(){return null;});}
+function saveLocal(){
+  var txt=JSON.stringify(S.data);
+  idbPut(LK,txt).then(function(){try{localStorage.removeItem(LK);}catch(e){}}).catch(function(){
+    try{localStorage.setItem(LK,txt);}catch(e){cleanLegacy();try{localStorage.setItem(LK,txt);}catch(e2){if(!SAVE_WARNED){SAVE_WARNED=true;toast('تعذر حفظ نسخة على هذا الجهاز — التغييرات محفوظة في الصفحة، اضغط «حفظ ونشر» لرفعها');}}}
+  });
+}
 function bump(){S.data.rev=(S.data.rev||0)+1;setDirty(DIRTYN+1);saveLocal();render();}
 
 /* ================= المحرك المحاسبي ================= */
@@ -2917,7 +2932,7 @@ VIEWS.set=function(){
   var M={sact:actSheet,susr:usersSheet,sled:ledgersSheet,sorg:orgSheet,sskin:skinSheet,sds:dsSheet,sconn:connSheet,sio:ioSheet,spw:adminPwSheet,swipe:wipeLocal};
   keys(M).forEach(function(k){var el=$(k);if(el){el.onclick=M[k];}});
 };
-function wipeLocal(){confirmSheet('حذف البيانات المحلية؟',dirty()?'تنبيه: لديك '+DIRTYN+' تغيير غير منشور سيضيع! المستودع لا يتأثر.':'المستودع لا يتأثر — ستُجلب آخر نسخة منشورة عند الفتح.',function(){[LK,DK,ACK,LSK,LBK].forEach(function(k){lsSet(k,'');});location.reload();},'حذف');}
+function wipeLocal(){confirmSheet('حذف البيانات المحلية؟',dirty()?'تنبيه: لديك '+DIRTYN+' تغيير غير منشور سيضيع! المستودع لا يتأثر.':'المستودع لا يتأثر — ستُجلب آخر نسخة منشورة عند الفتح.',function(){[LK,DK,ACK,LSK,LBK].forEach(function(k){lsSet(k,'');});cleanLegacy();var go=function(){location.reload();};idbDel(LK).then(go,go);},'حذف');}
 
 /* ================= النوافذ ================= */
 var SKIN_PREVIEW=false;
@@ -3430,7 +3445,8 @@ function printVoucher(e){
     if(e.t==='trf'){lines.push(['من صندوق',accName(acc(e.box))],['إلى صندوق',accName(acc(e.box2))]);}
     else{lines.push([e.t==='pay'?'صرفنا إلى السيد / الجهة':'استلمنا من السيد / الجهة',accName(a)+'   (حساب رقم '+(a?a.no:'')+' — '+(L?L.name:'')+')']);}
     lines.push(['مبلغاً قدره',tafqitIQD(e.amt)]);
-    lines.push(['وذلك عن',[e.item,e.det].filter(Boolean).join(' — ')||'—']);
+    var det=(e.det&&e.unit&&String(e.det).trim().toUpperCase()===String(e.unit).trim().toUpperCase())?'':e.det;
+    lines.push(['وذلك عن',[e.item,det].filter(Boolean).join(' — ')||'—']);
     if(e.unit){lines.push(['الوحدة / الدار',e.unit]);}
     if(e.period){lines.push(['عن شهر',perName(e.period)]);}
     if(e.cash){lines.push(['واصل نقداً (قرض)',fmt(e.cash)+' دينار']);}
@@ -3888,10 +3904,11 @@ setInterval(function(){if(entered){lastBar();}},60000);
 
 CUR=userById(lsGet(AK));
 if(!CUR){gateFig();}
+cleanLegacy();
 S.data=loadLocal()||blankData();
 S.data.cfg=assign({repo:DEF_REPO,branch:'main'},S.data.cfg);
 PULLING=true;
-var bootP=readRemoteData().then(function(d){PULL_AT=now();if(d){integrate(d);}}).catch(function(){PULL_AT=0;toast('تعذر جلب آخر نسخة — ستعمل على النسخة المحلية');})
+var bootP=loadLocalIDB().then(function(d){if(d&&(!S.data.ents.length||(d.rev||0)>=(S.data.rev||0))){S.data=d;S.data.cfg=assign({repo:DEF_REPO,branch:'main'},S.data.cfg);}if(lsGet(LK)){saveLocal();}}).then(readRemoteData).then(function(d){PULL_AT=now();if(d){integrate(d);}}).catch(function(){PULL_AT=0;toast('تعذر جلب آخر نسخة — ستعمل على النسخة المحلية');})
   .then(function(){PULLING=false;var g=$('gst');if(g){g.textContent='';}if(entered){render();}});
 Promise.race([Promise.all([bootP,refreshSite()]),delay(5000)]).then(function(){
   if(CUR){enter();}else{var g=$('gst');if(g&&!PULLING){g.textContent='';}if($('gu')){$('gu').focus();}}
