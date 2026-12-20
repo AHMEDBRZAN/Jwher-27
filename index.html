@@ -3624,7 +3624,7 @@ function vPrintNew(e,copy){
     '<div class="vdate"><span>التاريخ:</span><b>'+esc(fd(e.date))+'</b><small>'+copy+'</small></div>'+
     '<div class="vrows">'+
       '<div class="vr vamt">'+pill('المبلغ')+'<span class="vbox">'+fmt(e.amt)+'</span><span class="vcur">'+ck(1)+'دينار '+ck(0)+'دولار</span><span class="ven">Amount</span></div>'+
-      row(pay?'صرفنا للسيد / السادة':'استلمنا من السيد / السادة',esc(accName(a))+(a?' <em>('+esc(a.no)+')</em>':''),pay?'Pay To':'Received From')+
+      row(pay?'صرفنا للسيد / السادة':'استلمنا من السيد / السادة',esc(accName(a)),pay?'Pay To':'Received From')+
       row('المبلغ كتابةً',esc(tafqitIQD(e.amt)),'In Words')+
       row('وذلك عن',being||'—','Being')+
       '<div class="vr vpm">'+pill(pay?'طريقة الصرف':'طريقة القبض')+'<span class="vo">'+ck(pm==='cash')+'نقداً</span><span class="vo">'+ck(pm==='chq')+'شيك رقم <u>'+(pm==='chq'?esc(e.pmr||''):'')+'</u></span><span class="vo">'+ck(pm==='bank')+'حوالة / مصرف <u>'+(pm==='bank'?esc(e.pmr||''):'')+'</u></span></div>'+
@@ -3655,7 +3655,7 @@ function vPrintTpl(e,copy,src){
     L('date','tdate','<svg class="vbg" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10" fill="#fff"/></svg><b>'+esc(fd(e.date))+'</b><small>'+copy+'</small>')+
     (P.w202?L('w202','twh','<svg class="vbg" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10" fill="#fff"/></svg>'):'')+
     L('amt','tamt',fmt(e.amt))+D('dn')+
-    R('who','tline',esc(accName(a))+(a?' <em>('+esc(a.no)+')</em>':''))+
+    R('who','tline',esc(accName(a)))+
     R('wrd','tline',esc(tafqitIQD(e.amt)))+
     R('bei','tline',bp.join(' — ')||'—')+
     (pm==='cash'?D('cash'):pm==='chq'?D('chq')+L('chqn','tref',esc(e.pmr||'')):D('bank')+L('bankn','tref',esc(e.pmr||'')))+
@@ -3678,7 +3678,7 @@ function printVoucher(e){
   function one(copy){
     var lines=[];
     if(e.t==='trf'){lines.push(['من صندوق',accName(acc(e.box))],['إلى صندوق',accName(acc(e.box2))]);}
-    else{lines.push([e.t==='pay'?'صرفنا إلى السيد / الجهة':'استلمنا من السيد / الجهة',accName(a)+'   (حساب رقم '+(a?a.no:'')+' — '+(L?L.name:'')+')']);}
+    else{lines.push([e.t==='pay'?'صرفنا إلى السيد / الجهة':'استلمنا من السيد / الجهة',accName(a)]);}
     lines.push(['مبلغاً قدره',tafqitIQD(e.amt)]);
     var det=(e.det&&e.unit&&String(e.det).trim().toUpperCase()===String(e.unit).trim().toUpperCase())?'':e.det;
     lines.push(['وذلك عن',[e.item,det].filter(Boolean).join(' — ')||'—']);
