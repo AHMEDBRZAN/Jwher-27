@@ -646,8 +646,21 @@ button.li:last-child{border-bottom:0}
   #print .vch .amt{font:700 20px var(--disp);border:1px solid #000;padding:4px 12px;direction:ltr;display:inline-block}
   #print .vch .ln{display:flex;gap:8px;border-bottom:1px dotted #777;padding:7px 0}
   #print .vch .ln span{color:#333;min-width:120px}
-  @page{size:A4;margin:10mm}
   #print{padding:0!important}
+  /* A5 أفقي: وصل واحد في كل ورقة، والكشوف بخط أصغر */
+  #print.a5{font-size:11.5px}
+  #print.a5 .vpage .vch{padding:12px 18px 8px;min-height:112mm;display:flex;flex-direction:column}
+  #print.a5 .vpage .vch .ln{padding:7px 0;font-size:13px}
+  #print.a5 .vpage .vch .sig{margin-top:auto;padding-top:30px}
+  #print.a5 .vpage .vch .amt{font-size:20px}
+  #print.a5 .ph{padding-bottom:5px;margin-bottom:6px}
+  #print.a5 .ph b{font-size:15px}
+  #print.a5 h2{font-size:14px;margin:5px 0}
+  #print.a5 th,#print.a5 td{padding:2px 5px;font-size:10px}
+  #print.a5 tr{break-inside:avoid;page-break-inside:avoid}
+  #print.a5 thead{display:table-header-group}#print.a5 tfoot{display:table-row-group}
+  #print.a5 .sig{margin-top:24px}
+  #print.a5 .pf{margin-top:8px;font-size:9.5px}
 }
 </style>
 </head>
@@ -3420,9 +3433,9 @@ function ledgersSheet(){
 }
 function orgSheet(){
   var o=org();
-  openSheet('بيانات المؤسسة','تظهر في رأس السندات والكشوف المطبوعة.','<div class="fg">'+fld('o_name','اسم المجمع',o.name,{w:true})+fld('o_co','اسم الشركة',o.company,{w:true})+fld('o_addr','العنوان',o.addr,{w:true})+fld('o_ph','الهاتف',o.phone,{dir:'ltr'})+fld('o_em','البريد',o.email,{dir:'ltr'})+'</div>','<button class="btn p" id="os" type="button">حفظ</button><button class="btn" id="oc" type="button">إلغاء</button>','wide');
+  openSheet('بيانات المؤسسة','تظهر في رأس السندات والكشوف المطبوعة.','<div class="fg">'+fld('o_name','اسم المجمع',o.name,{w:true})+fld('o_co','اسم الشركة',o.company,{w:true})+fld('o_addr','العنوان',o.addr,{w:true})+fld('o_ph','الهاتف',o.phone,{dir:'ltr'})+fld('o_em','البريد',o.email,{dir:'ltr'})+'<div class="fld w"><label for="o_pp">مقاس ورق الطباعة</label><select id="o_pp"><option value="A5"'+(paper()==='A5'?' selected':'')+'>A5 أفقي — كل وصل في ورقة (الأصل ثم النسخة)</option><option value="A4"'+(paper()==='A4'?' selected':'')+'>A4 عمودي — الأصل والنسخة في ورقة واحدة</option></select></div></div>','<button class="btn p" id="os" type="button">حفظ</button><button class="btn" id="oc" type="button">إلغاء</button>','wide');
   $('oc').onclick=closeSheet;
-  $('os').onclick=function(){if(!guard('edit')){return;}S.data.cfg.org={name:$('o_name').value.trim(),company:$('o_co').value.trim(),addr:$('o_addr').value.trim(),phone:$('o_ph').value.trim(),email:$('o_em').value.trim()};closeSheet();logAct({a:'org',txt:'حدّث بيانات المؤسسة'});bump();toast('تم الحفظ');};
+  $('os').onclick=function(){if(!guard('edit')){return;}S.data.cfg.org={name:$('o_name').value.trim(),company:$('o_co').value.trim(),addr:$('o_addr').value.trim(),phone:$('o_ph').value.trim(),email:$('o_em').value.trim(),paper:$('o_pp').value};closeSheet();logAct({a:'org',txt:'حدّث بيانات المؤسسة'});bump();toast('تم الحفظ');};
 }
 
 /* ================= الطباعة ================= */
@@ -3435,7 +3448,13 @@ function printTable(cols,rows,foot){
   if(foot){h.push('<tfoot><tr>');cols.forEach(function(c){var v=foot[c.x]!=null?foot[c.x]:foot[c.k];h.push('<td'+(c.t==='m'?' class="m"':'')+'>'+(v==null?'':(c.t==='m'?(v===''?'':fmt(v)):esc(strip(v))))+'</td>');});h.push('</tr></tfoot>');}
   h.push('</table>');return h.join('');
 }
-function doPrint(html){$('print').innerHTML=html;setTimeout(function(){window.print();},60);}
+function paper(){var p=(org().paper||'A5');return p==='A4'?'A4':'A5';}
+function doPrint(html){
+  var a5=paper()==='A5',st=$('pgsz');
+  if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st);}
+  st.textContent=a5?'@media print{@page{size:A5 landscape;margin:7mm}}':'@media print{@page{size:A4;margin:10mm}}';
+  var p=$('print');p.className=a5?'a5':'a4';p.innerHTML=html;setTimeout(function(){window.print();},60);
+}
 function printSection(t,cols,rows,foot,o){o=o||{};doPrint(printHead(t,o.sub)+printTable(cols.filter(function(c){return c.k!=='by';}),rows,foot)+(o.sig?'<div class="sig"><div>المحاسب</div><div>المدقق</div><div>المدير</div></div>':'')+printFoot());}
 function printReport(t,o){doPrint(printHead(t,perLabel())+o.sections.map(function(s){return '<h2 style="font-size:14px;margin-top:14px">'+esc(s.title)+'</h2>'+(s.note?'<div style="font-size:11px;color:#444">'+esc(s.note)+'</div>':'')+printTable(s.cols,s.rows,s.foot);}).join('')+'<div class="sig"><div>المحاسب</div><div>المدقق</div><div>المدير</div></div>'+printFoot());}
 function printVoucher(e){
@@ -3453,7 +3472,8 @@ function printVoucher(e){
     if(e.t!=='trf'){lines.push(['الصندوق',accName(acc(e.box))]);}
     return '<div class="vch"><div class="vt2"><div><b style="font:700 16px var(--disp)">'+esc(o.name)+'</b><div style="font-size:11px">'+esc(o.company)+'</div></div><div class="ttl">'+TNAME[e.t]+'</div><div style="text-align:left"><div>رقم: <b>'+esc(e.no||'—')+'</b></div><div>التاريخ: <b>'+esc(fd(e.date))+'</b></div><div style="font-size:10.5px;color:#555">'+copy+'</div></div></div><div style="margin:12px 0"><span class="amt">'+fmt(e.amt)+' د.ع</span></div>'+lines.map(function(l){return '<div class="ln"><span>'+esc(l[0])+':</span><b>'+esc(l[1])+'</b></div>';}).join('')+'<div class="sig"><div>المحاسب</div><div>'+(e.t==='pay'?'المستلم':'المسلِّم')+'</div><div>المدير</div></div><div style="font-size:10px;color:#555;margin-top:8px">'+esc(o.addr)+' · '+esc(o.phone)+' — أُدخل بواسطة '+esc(e.cb||'')+'</div></div>';
   }
-  doPrint('<div class="vpage">'+one('الأصل')+'<div class="cut" aria-hidden="true"></div>'+one('نسخة')+'</div>');
+  if(paper()==='A5'){doPrint('<div class="vpage">'+one('الأصل')+'</div><div class="vpage">'+one('نسخة')+'</div>');}
+  else{doPrint('<div class="vpage">'+one('الأصل')+'<div class="cut" aria-hidden="true"></div>'+one('نسخة')+'</div>');}
 }
 
 /* ================= Excel ================= */
