@@ -653,6 +653,37 @@ button.li:last-child{border-bottom:0}
   #print .vch .vno{font:700 15px var(--numf);direction:ltr;text-align:left;margin-bottom:2px}
   #print .vch .vno b{font-size:26px;letter-spacing:.5px}
   #print{padding:0!important}
+  /* التقارير والكشوف A4 */
+  #print.a4 .rph,#print.a4 .rph *,#print.a4 .rtt,#print.a4 .rtt *,#print.a4 .rtb,#print.a4 .rtb *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print .rph{position:relative;display:flex;align-items:center;gap:14px;min-height:26mm;padding-inline-start:34mm}
+  #print .rph .rcorn{position:absolute;right:0;top:0;width:31mm;height:auto}
+  #print .rorg{flex:1}
+  #print .rorg b{display:block;font:800 21px/1.25 var(--disp);color:#1f3c8c}
+  #print .rorg small{display:block;font-size:11px;color:#444;margin-top:2px}
+  #print .rlogo{width:21mm;flex:none}
+  #print .rlogo svg,#print .rlogo img{display:block;width:100%;height:auto}
+  #print .rtt{position:relative;margin:4mm 0 2mm;padding:7px 0;text-align:center}
+  #print .rtt b{position:relative;z-index:1;font:800 16px var(--disp);color:#fff}
+  #print .rtt .vbg{position:absolute;inset:0;width:100%;height:100%}
+  #print .rmeta{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:11px;color:#555;margin-bottom:4mm}
+  #print .rmeta b{color:#1b1f2a;font-family:var(--numf)}
+  #print .rsec{margin-top:5mm}
+  #print .rsec h3{font:700 14px var(--disp);color:#1f3c8c;margin:0 0 2mm;display:flex;align-items:center;gap:7px}
+  #print .rsec h3::before{content:'';width:0;height:0;border:4px solid #1f3a8a;transform:rotate(45deg)}
+  #print .rsec p{font-size:11px;color:#555;margin:0 0 2mm}
+  #print table.rtb{width:100%;border-collapse:collapse;margin-top:1mm;font-size:10.5px}
+  #print .rtb th{background:#e8edf8;color:#1f3c8c;font:700 10.5px/1.35 var(--disp);border:0;border-bottom:2px solid #1f3a8a;padding:5px 6px;text-align:right}
+  #print .rtb td{border:0;border-bottom:1px solid #d5dbe8;padding:4px 6px;text-align:right;font-size:10.5px}
+  #print .rtb tbody tr:nth-child(even) td{background:#f5f7fc}
+  #print .rtb th.m,#print .rtb td.m{text-align:left;direction:ltr;white-space:nowrap;font-family:var(--numf)}
+  #print .rtb tfoot td{background:#e8edf8;font-weight:800;color:#1f3c8c;border-top:2px solid #1f3a8a;border-bottom:2px solid #1f3a8a}
+  #print .rtb thead{display:table-header-group}#print .rtb tfoot{display:table-row-group}
+  #print .rtb tr{break-inside:avoid;page-break-inside:avoid}
+  #print .rsig{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14mm;margin:10mm 8mm 0;text-align:center;break-inside:avoid}
+  #print .rsig i{display:block;height:14mm;border-bottom:1px solid #555;margin-bottom:2mm}
+  #print .rsig b{display:block;font:700 12.5px var(--disp);color:#1f3c8c}
+  #print .rsig small{display:block;font-size:10px;color:#555;font-family:var(--numf)}
+  #print .rft{display:flex;justify-content:space-between;gap:10px;margin-top:8mm;padding-top:2mm;border-top:2px solid #1f3a8a;font-size:9.5px;color:#444}
   /* نموذج سند الصرف/القبض */
   #print .vp2w{display:flex;flex-direction:column;align-items:center}
   #print .vp2,#print .vp2 *{-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact}
@@ -693,7 +724,7 @@ button.li:last-child{border-bottom:0}
   #print .vp2 .vpm{gap:2.2cqw}
   #print .vp2 .vpm .vo u{text-decoration:none;display:inline-block;min-width:14cqw;border-bottom:.12cqw dotted #555;margin-inline-start:.6cqw;font:700 1.75cqw var(--numf);direction:ltr;text-align:center}
   #print .vp2 .vpm .vo:first-of-type{margin-inline-end:1cqw}
-  #print .vp2 .vsig{position:absolute;right:4.5%;left:30%;top:71.5%;display:grid;grid-template-columns:repeat(4,1fr);gap:0 2cqw;text-align:center}
+  #print .vp2 .vsig{position:absolute;right:4.5%;left:30%;top:71.5%;display:grid;grid-template-columns:repeat(3,1fr);gap:0 3.2cqw;text-align:center}
   #print .vp2 .vsig b{display:block;font:700 1.6cqw var(--disp);color:#1f3c8c}
   #print .vp2 .vsig b::before{content:'';display:inline-block;width:0;height:0;border:.5cqw solid #1f3a8a;box-sizing:content-box;transform:rotate(45deg);margin-inline-end:.8cqw;vertical-align:.1cqw}
   #print .vp2 .vsig small{display:block;font:400 1.35cqw var(--numf);color:#444;margin-top:.4cqw}
@@ -3578,10 +3609,18 @@ function orgSheet(){
 }
 
 /* ================= الطباعة ================= */
-function printHead(t,sub){var o=org();return '<div class="ph"><div><b>'+esc(o.name)+'</b><div>'+esc(o.company)+'</div></div><div style="text-align:left"><div>تاريخ الطباعة: '+esc(fd(today()))+'</div>'+(sub?'<div>الفترة: '+esc(sub)+'</div>':'')+'</div></div><h2>'+esc(t)+'</h2>';}
-function printFoot(){var o=org();return '<div class="pf">'+esc(o.addr)+' · '+esc(o.phone)+' · '+esc(o.email)+' — طُبع بواسطة '+esc(CUR?CUR.name:'')+' · '+esc(stamp())+'</div>';}
+/* رأس وتذييل التقارير والكشوف المطبوعة (A4) بهوية الجوهرة */
+var RCORN='<svg class="rcorn" viewBox="900 0 380 230" aria-hidden="true"><polygon points="910,0 1085,0 1000,95" fill="#3d5bd9"/><polygon points="1085,0 1280,0 1280,30 1185,112" fill="#1f3a8a"/><polygon points="1000,95 1085,0 1185,112" fill="#7fd3fb"/><polygon points="1185,112 1280,30 1280,190" fill="#3d5bd9"/><polygon points="1000,95 1185,112 1102,226" fill="#5f74b0"/><polygon points="1185,112 1280,190 1102,226" fill="#aee2fb"/></svg>';
+function printHead(t,sub){
+  var o=org(),logo=o.logo?'<img src="'+esc(o.logo)+'" alt="">':VLOGO;
+  return '<div class="rph">'+RCORN+'<div class="rorg"><b>'+esc(o.name)+'</b><small>'+esc(o.lic||o.company||'')+'</small></div><div class="rlogo">'+logo+'</div></div>'+
+    '<div class="rtt"><svg class="vbg" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,0 194,0 200,10 194,20 6,20 0,10" fill="#1f3a8a"/></svg><b>'+esc(t)+'</b></div>'+
+    '<div class="rmeta">'+(sub?'<span>الفترة: <b>'+esc(sub)+'</b></span>':'')+'<span>تاريخ الطباعة: <b>'+esc(fd(today()))+'</b></span><span>طُبع بواسطة: <b>'+esc(CUR?CUR.name:'')+'</b></span></div>';
+}
+function printFoot(){var o=org();return '<div class="rft"><span>'+esc([o.addr,o.phone,o.email].filter(Boolean).join(' · '))+'</span><span>'+esc(o.name)+' · '+esc(stamp())+'</span></div>';}
+function printSig(){return '<div class="rsig">'+[['المحاسب','Accountant'],['المدقق','Auditor'],['المدير','Manager']].map(function(x){return '<div><i></i><b>'+x[0]+'</b><small>'+x[1]+'</small></div>';}).join('')+'</div>';}
 function printTable(cols,rows,foot){
-  var h=['<table><thead><tr>'];cols.forEach(function(c){h.push('<th>'+esc(c.l)+'</th>');});h.push('</tr></thead><tbody>');
+  var h=['<table class="rtb"><thead><tr>'];cols.forEach(function(c){h.push('<th'+(c.t==='m'||c.t==='n'?' class="m"':'')+'>'+esc(c.l)+'</th>');});h.push('</tr></thead><tbody>');
   rows.forEach(function(r){h.push('<tr'+(r._cls?' class="'+r._cls+'"':'')+'>');cols.forEach(function(c){var v=c.x?r[c.x]:r[c.k];h.push('<td'+(c.t==='m'||c.t==='n'?' class="m"':'')+'>'+(c.t==='m'?(v===''||v==null?'':fmt(v)):(c.t==='d'?fd(v):(c.t==='h'&&!c.x?strip(v):esc(v==null?'':v))))+'</td>');});h.push('</tr>');});
   h.push('</tbody>');
   if(foot){h.push('<tfoot><tr>');cols.forEach(function(c){var v=foot[c.x]!=null?foot[c.x]:foot[c.k];h.push('<td'+(c.t==='m'?' class="m"':'')+'>'+(v==null?'':(c.t==='m'?(v===''?'':fmt(v)):esc(strip(v))))+'</td>');});h.push('</tr></tfoot>');}
@@ -3596,8 +3635,8 @@ function doPrint(html,isVch){
   var ims=Array.prototype.slice.call(p.querySelectorAll('img')),done=false;function go(){if(done){return;}done=true;setTimeout(function(){window.print();},60);}
   if(!ims.length){go();return;}var left=ims.length;ims.forEach(function(im){if(im.complete){if(!--left){go();}}else{im.onload=im.onerror=function(){if(!--left){go();}};}});setTimeout(go,4000);
 }
-function printSection(t,cols,rows,foot,o){o=o||{};doPrint(printHead(t,o.sub)+printTable(cols.filter(function(c){return c.k!=='by';}),rows,foot)+(o.sig?'<div class="sig"><div>المحاسب</div><div>المدقق</div><div>المدير</div></div>':'')+printFoot());}
-function printReport(t,o){doPrint(printHead(t,perLabel())+o.sections.map(function(s){return '<h2 style="font-size:14px;margin-top:14px">'+esc(s.title)+'</h2>'+(s.note?'<div style="font-size:11px;color:#444">'+esc(s.note)+'</div>':'')+printTable(s.cols,s.rows,s.foot);}).join('')+'<div class="sig"><div>المحاسب</div><div>المدقق</div><div>المدير</div></div>'+printFoot());}
+function printSection(t,cols,rows,foot,o){o=o||{};doPrint(printHead(t,o.sub)+printTable(cols.filter(function(c){return c.k!=='by';}),rows,foot)+(o.sig?printSig():'')+printFoot());}
+function printReport(t,o){doPrint(printHead(t,perLabel())+o.sections.map(function(s){return '<div class="rsec"><h3>'+esc(s.title)+'</h3>'+(s.note?'<p>'+esc(s.note)+'</p>':'')+printTable(s.cols,s.rows,s.foot)+'</div>';}).join('')+printSig()+printFoot());}
 /* تصميم السند المطبوع (صرف/قبض) حسب نموذج المجمع: مثلثات زرقاء في الزاويتين، شعار ذهبي، شارة سداسية */
 var VLOGO='<svg viewBox="0 0 120 100" aria-hidden="true"><polygon points="22,2 98,2 118,27 2,27" fill="#e6bd62"/><polygon points="22,2 44,27 2,27" fill="#d9a94b"/><polygon points="98,2 118,27 76,27" fill="#c9963a"/><polygon points="2,27 60,27 60,98" fill="#c58f37"/><polygon points="60,27 118,27 60,98" fill="#9c6a22"/><polygon points="36,27 84,27 60,98" fill="#b47f2e"/><polygon points="45,27 45,15 60,4 75,15 75,27" fill="#f3d58f"/><rect x="55.5" y="38" width="4" height="4" fill="#fff"/><rect x="60.5" y="38" width="4" height="4" fill="#fff"/><rect x="55.5" y="43" width="4" height="4" fill="#fff"/><rect x="60.5" y="43" width="4" height="4" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><polygon points="22,2 98,2 118,27 60,98 2,27"/><line x1="2" y1="27" x2="118" y2="27"/><line x1="36" y1="27" x2="60" y2="98"/><line x1="84" y1="27" x2="60" y2="98"/><polyline points="45,27 45,15 60,4 75,15 75,27"/></g></svg>';
 var VCORN='<svg class="vcorn" viewBox="0 0 1280 901" preserveAspectRatio="none" aria-hidden="true">'+
@@ -3616,7 +3655,7 @@ function vPrintNew(e,copy){
   var pm=e.pm||'cash';
   function pill(t){return '<span class="vl"><svg class="vbg" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="30" rx="3" fill="#1f3a8a"/></svg><b>'+t+'</b></span>';}
   var row=function(l,v,en,cls){return '<div class="vr '+(cls||'')+'">'+pill(l)+'<span class="vv">'+v+'</span><span class="ven">'+en+'</span></div>';};
-  var sig=[['المحاسب','Accountant'],['أمين الصندوق','Cashier'],['المستلم','Receiver'],['المدير','Manager']];
+  var sig=pay?[['المستلم','Receiver'],['المحاسب','Accountant'],['المدير','Manager']]:[['المسلِّم','Paid By'],['المستلم','Received By'],['المدير','Manager']];
   return '<div class="vp2">'+VCORN+'<div class="vwm">'+logo+'</div><div class="vlogo">'+logo+'</div>'+
     '<div class="vhd"><b>'+esc(o.name)+'</b><small>'+esc(o.lic||o.company||'')+'</small></div>'+
     '<div class="vhex"><svg class="vbg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polygon points="12,0 88,0 100,20 88,40 12,40 0,20" fill="#1f3a8a"/></svg><b>'+TNAME[e.t]+'</b><small>'+(pay?'PAYMENT VOUCHER':'RECEIPT VOUCHER')+'</small></div>'+
