@@ -2588,7 +2588,7 @@ VIEWS.vch=function(){
   h.push('<select id="vbox" class="fx" aria-label="الصندوق"><option value="">كل الصناديق</option>'+boxes().map(function(b){return '<option value="'+b.id+'"'+(VF.box===b.id?' selected':'')+'>'+esc(b.name)+'</option>';}).join('')+'</select>');
   h.push('<label class="fx dt"><span>من</span><input type="date" id="vfrom" value="'+esc(VF.from)+'"></label><label class="fx dt"><span>إلى</span><input type="date" id="vto" value="'+esc(VF.to)+'"></label>');
   h.push('</div><div class="tot"><span>السندات: <b>'+r.length.toLocaleString('en-US')+'</b></span><span>الصرف: <b class="v-out">'+fmt(tp)+'</b></span><span>القبض: <b class="v-in">'+fmt(tr)+'</b></span><span>الصافي: <b>'+fmt(tr-tp)+'</b></span>'+(VF.from||VF.to?'':'<span>الفترة: <b>'+esc(perLabel())+'</b></span>')+'<span class="sp" style="border:0;background:none"></span>'+(keys(VF).some(function(k){return VF[k];})?'<button class="btn sm" id="vclr" type="button">مسح الفلاتر</button>':'')+(can('io')?'<button class="btn sm" id="vxls" type="button">'+ic('dl')+'Excel</button>':'')+'<button class="btn sm" id="vprn" type="button">'+ic('print')+'طباعة</button></div></div>');
-  h.push(tbl(VCOLS(),r.map(vrow),{limit:MORE,empty:'لا توجد سندات مطابقة'})+'</div>');
+  h.push(tbl(dropUnit(VCOLS(),VF.led),r.map(vrow),{limit:MORE,empty:'لا توجد سندات مطابقة'})+'</div>');
   $('view').innerHTML=h.join('');
   function upd(k,v){VF[k]=v;MORE=200;if(k==='led'){VF.item='';}VIEWS.vch();}
   $('vfx').onclick=function(){FXO=!FXO;$('vfl').classList.toggle('open',FXO);this.setAttribute('aria-expanded',String(FXO));};
@@ -2611,7 +2611,7 @@ VIEWS.vch=function(){
     if(VF.q){parts.push('بحث: «'+VF.q+'»');}
     var sub=VF.from||VF.to?('من '+(VF.from?fd(VF.from):'البداية')+' إلى '+(VF.to?fd(VF.to):'اليوم')):perLabel();
     var foot=VF.t==='pay'?{amt:tp,det:'المجموع'}:VF.t==='rcv'?{amt:tr,det:'المجموع'}:(L&&L.kind==='out'&&!tr)?{amt:tp,det:'المجموع'}:(L&&L.kind==='in'&&!tp)?{amt:tr,det:'المجموع'}:{amt:tr-tp,det:'الصافي (القبض − الصرف)'};
-    printSection(parts.join(' — '),VCOLS(),r.slice(0,3000).map(vrow),foot,{sub:sub+' · '+r.length.toLocaleString('en-US')+' سند'});
+    printSection(parts.join(' — '),dropUnit(VCOLS(),VF.led),r.slice(0,3000).map(vrow),foot,{sub:sub+' · '+r.length.toLocaleString('en-US')+' سند'});
   };
 };
 
@@ -2659,7 +2659,10 @@ function stmtRows(es,a,opening){
   });
   return rows;
 }
-function stmtCols(){return [{k:'date',l:'التاريخ',t:'d',mob:'s'},{k:'no',l:'NO',t:'h',x:'nox',px:'nop',mob:'s'},{k:'det',l:'البيان',t:'h',x:'detx',c:'wrap',mob:'t'},{k:'unit',l:'الوحدة',c:'hs nowrap',mob:'x'},{k:'pay',l:'صرف له',t:'m',c:'v-out',mob:'a'},{k:'rcv',l:'قبض منه',t:'m',c:'v-in',mob:'a'},{k:'bal',l:'الرصيد',t:'m',mob:'s'},{k:'by',l:'بواسطة',c:'hs by',mob:'x'}];}
+/* دفاتر لا تحتاج عمود الوحدة */
+var NOUNIT=['sal','comp','cur'];
+function dropUnit(cols,led){return NOUNIT.indexOf(led)>=0?cols.filter(function(c){return c.k!=='unit';}):cols;}
+function stmtCols(led){return dropUnit([{k:'date',l:'التاريخ',t:'d',mob:'s'},{k:'no',l:'NO',t:'h',x:'nox',px:'nop',mob:'s'},{k:'det',l:'البيان',t:'h',x:'detx',c:'wrap',mob:'t'},{k:'unit',l:'الوحدة',c:'hs nowrap',mob:'x'},{k:'pay',l:'صرف له',t:'m',c:'v-out',mob:'a'},{k:'rcv',l:'قبض منه',t:'m',c:'v-in',mob:'a'},{k:'bal',l:'الرصيد',t:'m',mob:'s'},{k:'by',l:'بواسطة',c:'hs by',mob:'x'}],led);}
 function accStatement(a){
   var L=ledById(a.led),dirOut=L&&L.kind==='out',s=X.st[a.id];
   var es=sortEnts(S.data.ents.filter(function(e){return e.acc===a.id&&inPer(e);}));
@@ -2701,7 +2704,7 @@ VIEWS.acc=function(){
   else if(tab==='items'){var it={};S.data.ents.forEach(function(e){if(e.acc===a.id&&e.t==='pay'&&inPer(e)){it[e.item||'—']=(it[e.item||'—']||0)+e.amt;}});h.push('<div class="bd">'+donut(keys(it).map(function(k){return {l:k,v:it[k]};}),{center:'صرف'})+'</div>');}
   else if(tab==='months'){h.push('<div class="bd">'+salaryMonths(a)+'</div>');}
   else if(tab==='units'){h.push(unitsTable(uns));}
-  else{var ST=accStatement(a);h.push(tbl(stmtCols(),ST.rows,{foot:ST.foot,empty:'لا توجد سندات في '+perLabel(),keepEmpty:!!PER.y}));}
+  else{var ST=accStatement(a);h.push(tbl(stmtCols(a.led),ST.rows,{foot:ST.foot,empty:'لا توجد سندات في '+perLabel(),keepEmpty:!!PER.y}));}
   h.push('</div>');
   $('view').innerHTML=h.join('');
   $('atabs').onclick=function(e){var b=e.target.closest('button');if(b){go('acc/'+a.id+'/'+b.getAttribute('data-t'));}};
@@ -2710,7 +2713,7 @@ VIEWS.acc=function(){
     var k=b.getAttribute('data-a');
     if(k==='pay'||k==='rcv'){if(guard('add')){vchSheet(null,{t:k,acc:a.id});}}
     else if(k==='con'){if(guard('add')){contractSheet(null,a.id);}}
-    else if(k==='prn'){var ST=accStatement(a);printSection('كشف حساب: '+accName(a)+' ('+a.no+') — '+L.name,stmtCols(),ST.rows,ST.foot,{sig:true,sub:perLabel()});}
+    else if(k==='prn'){var ST=accStatement(a);printSection('كشف حساب: '+accName(a)+' ('+a.no+') — '+L.name,stmtCols(a.led),ST.rows,ST.foot,{sig:true,sub:perLabel()});}
     else if(k==='xls'){var S2=accStatement(a);xlsxSave([{name:'كشف الحساب',rows:[['كشف حساب: '+accName(a)],['رقم الحساب',+a.no,'الدفتر',L.name],[perLabel()],[]].concat(aoa(stmtCols(),S2.rows,S2.foot))}],'كشف-'+a.no);}
     else if(k==='edit'){if(guard('edit')){accountSheet(a);}}
     else if(k==='merge'){if(guard('edit')){mergeAccSheet(a);}}
