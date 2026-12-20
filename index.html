@@ -1954,7 +1954,7 @@ function vchSheet(e,pre){
   h.push(fld('v_amt','المبلغ (دينار) *',e.amt?fmt(e.amt):'',{cls:'money big',im:'numeric',w:true,words:true}));
   h.push(fld('v_date','التاريخ *',e.date||today(),{type:'date'}));
   h.push(fld('v_no','رقم السند / الوصل',e.no||'',{dir:'ltr'}));
-  h.push('<div id="v_itemw" class="fld"><label for="v_item">البند</label><input id="v_item" list="v_items" value="'+esc(e.item||'')+'" autocomplete="off"><datalist id="v_items"></datalist></div>');
+  h.push('<div id="v_itemw" class="fld"><label for="v_isel">البند</label><select id="v_isel"></select><input id="v_item" type="hidden" value="'+esc(e.item||'')+'"><input id="v_inew" placeholder="اكتب اسم البند الجديد" autocomplete="off" hidden style="margin-top:6px"><div class="hint" id="v_ihint"></div></div>');
   h.push('<div id="v_boxw">'+fld('v_box','الصندوق',e.box||'box-main',{sel:bx.map(function(b){return [b.id,b.name];})})+'</div>');
   h.push('<div id="v_unitw" class="fld"><label for="v_unit">الوحدة / الدار</label><input id="v_unit" list="v_units" value="'+esc(e.unit||'')+'" placeholder="مثال: ZA3-70 أو دار 75" autocomplete="off"><datalist id="v_units">'+S.data.units.map(function(u){return '<option value="'+esc(u.code)+'">';}).join('')+'</datalist></div>');
   h.push('<div id="v_cashw">'+fld('v_cash','واصل نقداً (مبلغ القرض المصرفي)',e.cash?fmt(e.cash):'',{cls:'money',im:'numeric',hint:'للعلم فقط — لا يدخل الصندوق'})+'</div>');
@@ -1968,6 +1968,22 @@ function vchSheet(e,pre){
   $('vc').onclick=closeSheet;
   var autoNo=nw&&!e.no;
   $('v_no').addEventListener('input',function(){autoNo=false;});
+  /* البند: قائمة ثابتة من بنود الدفتر + «بند جديد» يُضاف للدفتر عند الحفظ */
+  function paintItems(L,led){
+    var sel=$('v_isel'),cur=$('v_item').value,its=L?L.items.slice():[];
+    if(cur&&its.indexOf(cur)<0&&$('v_inew').hidden){its.push(cur);}
+    var auto=led==='site'||led==='comp';
+    sel.innerHTML='<option value="">'+(L?(auto?'— تلقائي حسب البيان —':'— اختر البند —'):'— اختر الحساب أولاً —')+'</option>'+its.map(function(i){return '<option value="'+esc(i)+'">'+esc(i)+'</option>';}).join('')+(L&&can('add')?'<option value="__new">＋ بند جديد…</option>':'');
+    sel.value=$('v_inew').hidden?cur:'__new';
+    $('v_ihint').textContent=auto&&!cur?'إذا تُرك فارغاً يُصنَّف تلقائياً من نص البيان (مثل: حداد ← حدادة وحديد)':'';
+  }
+  $('v_isel').addEventListener('change',function(){
+    if(this.value==='__new'){$('v_inew').hidden=false;$('v_inew').value='';$('v_item').value='';$('v_inew').focus();}
+    else{$('v_inew').hidden=true;$('v_item').value=this.value;}
+    $('v_ihint').textContent='';
+  });
+  $('v_inew').addEventListener('input',function(){$('v_item').value=this.value.replace(/\s+/g,' ').trim();});
+  $('v_item').addEventListener('change',function(){$('v_inew').hidden=true;var a0=acc(P.get());paintItems(a0?ledById(a0.led):null,a0?a0.led:'');});
   function curLed(){var a=acc(P.get());if(a){return a.led;}var n=$('vp_led');return n?n.value:'';}
   function sync(){
     var tt=dv('v_t'),led=curLed(),L=ledById(led);
@@ -1979,16 +1995,16 @@ function vchSheet(e,pre){
     var cons=S.data.contracts.filter(function(c){return c.acc===P.get();});
     $('v_conw').hidden=!(led==='site'&&cons.length);
     $('v_con').innerHTML='<option value="">— بدون ربط بعقد —</option>'+cons.map(function(c){return '<option value="'+esc(c.id)+'"'+(e.contract===c.id?' selected':'')+'>'+esc(c.title)+'</option>';}).join('');
-    $('v_items').innerHTML=L?L.items.map(function(i){return '<option value="'+esc(i)+'">';}).join(''):'';
     if(L&&!$('v_item').value){$('v_item').value=led==='cur'?(tt==='pay'?'سحب مبلغ':'قبض مبلغ'):(L.items.length===1||led==='ben'||led==='elc'||led==='sal'?L.items[0]:(led==='tnz'?(tt==='pay'?'صرفيات تنازل':'ايراد تنازل'):''));}
+    paintItems(L,led);
     if(autoNo){$('v_no').value=tt==='trf'?'':nextVno(tt,led);}
     var nl=$('vp_led');if(nl){var keep=nl.value;nl.innerHTML=LED_FOR[tt==='trf'?'pay':tt].map(function(id){var l=ledById(id);return l?'<option value="'+id+'"'+(id===keep?' selected':'')+'>'+esc(l.name)+'</option>':'';}).join('');}
   }
   var P=bindPicker('vp',{value:e.acc||pre.acc||'',allowNew:true,newLabel:'حساب جديد',prefer:function(){return LED_FOR[dv('v_t')==='rcv'?'rcv':'pay'].slice(0,4);},
     newForm:function(nm){var ex=findParty(nm);return '<div class="fg">'+fld('vp_nn','الاسم',nm,{})+'<div class="fld"><label for="vp_led">الدفتر</label><select id="vp_led"></select></div>'+(ex?'<div class="w hint" style="font-size:12.5px;color:var(--acc)">«'+esc(ex.name)+'» موجود مسبقاً ('+esc(ex.code)+') — سيُفتح له حساب في الدفتر المختار</div>':'')+'</div>';},
-    onNew:function(){$('vp_led').addEventListener('change',function(){$('v_item').value='';sync();});},
-    onChange:function(){setTimeout(function(){$('v_item').value=nw?'':$('v_item').value;sync();},0);}});
-  $('v_t').addEventListener('change',function(){$('v_item').value='';sync();});
+    onNew:function(){$('vp_led').addEventListener('change',function(){$('v_item').value='';$('v_inew').hidden=true;sync();});},
+    onChange:function(){setTimeout(function(){if(nw){$('v_item').value='';$('v_inew').hidden=true;}sync();},0);}});
+  $('v_t').addEventListener('change',function(){$('v_item').value='';$('v_inew').hidden=true;sync();});
   sync();
   function save(after){
     var tt=dv('v_t'),amt=monInt($('v_amt').value),date=$('v_date').value,fe=$('fe');fe.textContent='';
@@ -2012,6 +2028,8 @@ function vchSheet(e,pre){
       v.acc=aid;v.box=$('v_box').value;v.item=$('v_item').value.trim();
       var a2=acc(aid);
       if(!v.item&&a2){v.item=classify(a2.led,v.det,'');}
+      var L2=a2&&ledById(a2.led);
+      if(L2&&v.item&&L2.items.indexOf(v.item)<0){L2.items.push(v.item);L2.u=t0;logAct({a:'led',txt:'أضاف بنداً جديداً «'+v.item+'» إلى '+L2.name});}
       if(!$('v_unitw').hidden&&$('v_unit').value.trim()){v.unit=$('v_unit').value.trim().toUpperCase().replace(/\s*-\s*/g,'-');if(/^دار/.test($('v_unit').value.trim())){v.unit=$('v_unit').value.trim();}}else{v.unit='';}
       v.cash=cash;
       v.period=a2&&a2.led==='sal'?$('v_per').value:'';
@@ -2066,7 +2084,7 @@ function vchView(e){
   openSheet(TNAME[e.t]+' <span class="no">'+esc(e.no||'—')+'</span>',a?esc(accName(a)):'',body,'<button class="btn p" id="vvp" type="button">'+ic('print')+'طباعة السند</button>'+(a?'<button class="btn" id="vva" type="button">كشف الحساب</button>':'')+(can('add')?'<button class="btn" id="vvc" type="button">نسخ كسند جديد</button>':'')+'<span class="sp"></span>'+(can('edit')||can('del')?'<button class="btn" id="vve" type="button">'+ic('edit')+'تعديل</button>':'')+'<button class="btn" id="vvx" type="button">إغلاق</button>','wide');
   $('vvx').onclick=closeSheet;$('vvp').onclick=function(){printVoucher(e);};
   var va=$('vva');if(va){va.onclick=function(){closeSheet();HL=e.id;go('acc/'+a.id);};}
-  var vc=$('vvc');if(vc){vc.onclick=function(){if(guard('add')){var c2=clone(e);delete c2.id;delete c2.no;c2.date=today();closeSheet();vchSheet(null,{t:e.t,acc:e.acc});setTimeout(function(){$('v_amt').value=fmt(c2.amt);$('v_det').value=c2.det||'';$('v_item').value=c2.item||'';},30);}};}
+  var vc=$('vvc');if(vc){vc.onclick=function(){if(guard('add')){var c2=clone(e);delete c2.id;delete c2.no;c2.date=today();closeSheet();vchSheet(null,{t:e.t,acc:e.acc});setTimeout(function(){$('v_amt').value=fmt(c2.amt);$('v_det').value=c2.det||'';$('v_item').value=c2.item||'';$('v_item').dispatchEvent(new Event('change'));},30);}};}
   var ve=$('vve');if(ve){ve.onclick=function(){if(guard(can('edit')?'edit':'del')){vchSheet(e);}};}
 }
 
