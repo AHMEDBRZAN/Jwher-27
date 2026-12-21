@@ -686,6 +686,7 @@ button.li:last-child{border-bottom:0}
   #print .rtb td.nocell b{display:block;font:700 10.5px var(--numf);color:#1b1f2a}
   #print .rtb td.nocell small{display:block;font:400 8.5px var(--numf);color:#8a93a6}
   #print .rtb td.nocell,#print .rtb td.nw{white-space:nowrap}
+  #print .rtb .sn{width:1%;white-space:nowrap;font:600 10px var(--numf);color:#1f3c8c;padding:4px 5px}
   #print .rsig{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14mm;margin:10mm 8mm 0;text-align:center;break-inside:avoid}
   #print .rsig i{display:block;height:14mm;border-bottom:1px solid #555;margin-bottom:2mm}
   #print .rsig b{display:block;font:700 12.5px var(--disp);color:#1f3c8c}
@@ -2611,7 +2612,7 @@ VIEWS.vch=function(){
     if(VF.q){parts.push('بحث: «'+VF.q+'»');}
     var sub=VF.from||VF.to?('من '+(VF.from?fd(VF.from):'البداية')+' إلى '+(VF.to?fd(VF.to):'اليوم')):perLabel();
     var foot=VF.t==='pay'?{amt:tp,det:'المجموع'}:VF.t==='rcv'?{amt:tr,det:'المجموع'}:(L&&L.kind==='out'&&!tr)?{amt:tp,det:'المجموع'}:(L&&L.kind==='in'&&!tp)?{amt:tr,det:'المجموع'}:{amt:tr-tp,det:'الصافي (القبض − الصرف)'};
-    printSection(parts.join(' — '),dropUnit(VCOLS(),VF.led),r.slice(0,3000).map(vrow),foot,{sub:sub+' · '+r.length.toLocaleString('en-US')+' سند'});
+    printSection(parts.join(' — '),dropUnit(VCOLS(),VF.led),r.slice(0,3000).reverse().map(vrow),foot,{sub:sub+' · '+r.length.toLocaleString('en-US')+' سند'});
   };
 };
 
@@ -3645,10 +3646,10 @@ function printHead(t,sub){
 function printFoot(){var o=org();return '<div class="rft"><span>'+esc([o.addr,o.phone,o.email].filter(Boolean).join(' · '))+'</span><span>'+esc(o.name)+' · '+esc(stamp())+'</span></div>';}
 function printSig(){return '<div class="rsig">'+[['المحاسب','Accountant'],['المدقق','Auditor'],['المدير','Manager']].map(function(x){return '<div><i></i><b>'+x[0]+'</b><small>'+x[1]+'</small></div>';}).join('')+'</div>';}
 function printTable(cols,rows,foot){
-  var h=['<table class="rtb"><thead><tr>'];cols.forEach(function(c){h.push('<th'+(c.t==='m'||c.t==='n'?' class="m"':'')+'>'+esc(c.l)+'</th>');});h.push('</tr></thead><tbody>');
-  rows.forEach(function(r){h.push('<tr'+(r._cls?' class="'+r._cls+'"':'')+'>');cols.forEach(function(c){var v=c.x?r[c.x]:r[c.k];if(c.px&&r[c.px]!=null){h.push('<td class="nocell">'+r[c.px]+'</td>');return;}h.push('<td class="'+(c.t==='m'||c.t==='n'?'m':'')+(c.c&&/nowrap/.test(c.c)?' nw':'')+'">'+(c.t==='m'?(v===''||v==null?'':fmt(v)):(c.t==='d'?fd(v):(c.t==='h'&&!c.x?strip(v):esc(v==null?'':v))))+'</td>');});h.push('</tr>');});
+  var h=['<table class="rtb"><thead><tr><th class="sn">ت</th>'],sn=0;cols.forEach(function(c){h.push('<th'+(c.t==='m'||c.t==='n'?' class="m"':'')+'>'+esc(c.l)+'</th>');});h.push('</tr></thead><tbody>');
+  rows.forEach(function(r){h.push('<tr'+(r._cls?' class="'+r._cls+'"':'')+'><td class="sn">'+(r._cls==='sub'?'':++sn)+'</td>');cols.forEach(function(c){var v=c.x?r[c.x]:r[c.k];if(c.px&&r[c.px]!=null){h.push('<td class="nocell">'+r[c.px]+'</td>');return;}h.push('<td class="'+(c.t==='m'||c.t==='n'?'m':'')+(c.c&&/nowrap/.test(c.c)?' nw':'')+'">'+(c.t==='m'?(v===''||v==null?'':fmt(v)):(c.t==='d'?fd(v):(c.t==='h'&&!c.x?strip(v):esc(v==null?'':v))))+'</td>');});h.push('</tr>');});
   h.push('</tbody>');
-  if(foot){h.push('<tfoot><tr>');cols.forEach(function(c){var v=foot[c.x]!=null?foot[c.x]:foot[c.k];h.push('<td'+(c.t==='m'?' class="m"':'')+'>'+(v==null?'':(c.t==='m'?(v===''?'':fmt(v)):esc(strip(v))))+'</td>');});h.push('</tr></tfoot>');}
+  if(foot){h.push('<tfoot><tr><td class="sn"></td>');cols.forEach(function(c){var v=foot[c.x]!=null?foot[c.x]:foot[c.k];h.push('<td'+(c.t==='m'?' class="m"':'')+'>'+(v==null?'':(c.t==='m'?(v===''?'':fmt(v)):esc(strip(v))))+'</td>');});h.push('</tr></tfoot>');}
   h.push('</table>');return h.join('');
 }
 function paper(){var p=(org().paper||'A5');return p==='A4'?'A4':'A5';}
